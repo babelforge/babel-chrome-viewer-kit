@@ -1,5 +1,5 @@
 {
-    "name": "babelforge/babelchrome-viewer-kit",
+    "name": "babelforge/babel-chrome-viewer-kit",
     "description": "Shared viewer shell components for BabelChrome PHP viewer modules.",
     "type": "library",
     "license": "MIT",

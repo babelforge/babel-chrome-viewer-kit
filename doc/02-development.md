@@ -7,7 +7,7 @@ The kit is a Composer library. Viewer modules require it through the GitHub VCS 
 Frontend source lives in:
 
 ```text
-assets/babelchrome-viewer-kit/
+assets/babel-chrome-viewer-kit/
 ```
 
 Templates live in:
@@ -22,6 +22,6 @@ Run quality checks with:
 composer qa
 ```
 
-After changing the kit, push the repository before running `composer update babelforge/babelchrome-viewer-kit` inside each viewer module.
+After changing the kit, push the repository before running `composer update babelforge/babel-chrome-viewer-kit` inside each viewer module.
 
 Navigation: [Previous: Usage](01-usage.md) | [README](README.md)
