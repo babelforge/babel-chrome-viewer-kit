@@ -1,0 +1,12 @@
+<header class="viewer-kit-header">
+    <strong class="viewer-kit-title">{{ title }}</strong>
+    {% if openWith.enabled %}
+        <form class="viewer-kit-open-with"
+              data-open-with
+              data-extension="{{ openWith.extension }}"
+              data-source-id="{{ openWith.sourceId }}">
+            <select class="viewer-kit-open-with-select" data-open-with-select aria-label="Open with"></select>
+            <button class="viewer-kit-open-with-button" type="submit">Open</button>
+        </form>
+    {% endif %}
+</header>

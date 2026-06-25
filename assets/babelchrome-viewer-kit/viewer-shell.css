@@ -1,0 +1,52 @@
+.viewer-kit-header {
+    align-items: center;
+    background: #ffffff;
+    border-bottom: 1px solid #d8dee4;
+    box-sizing: border-box;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 12px 24px;
+}
+
+.viewer-kit-title {
+    color: #1f2328;
+    font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.viewer-kit-open-with {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.viewer-kit-open-with-select,
+.viewer-kit-open-with-button {
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: #24292f;
+    font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 30px;
+}
+
+.viewer-kit-open-with-select {
+    background: #ffffff;
+    max-width: 260px;
+    padding: 3px 28px 3px 8px;
+}
+
+.viewer-kit-open-with-button {
+    background: #f6f8fa;
+    padding: 4px 12px;
+}
+
+.viewer-kit-open-with-button:hover {
+    background: #eef1f4;
+}
