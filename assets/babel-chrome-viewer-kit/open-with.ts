@@ -65,8 +65,10 @@ async function hydrateOpenWithControl(
     sourceId: string,
 ): Promise<void> {
     const cachedPayload = readCachedOpenWithPayload(extension);
+    let currentPayloadSignature = '';
     if (null !== cachedPayload) {
         fillOpenWithSelect(select, cachedPayload);
+        currentPayloadSignature = openWithPayloadSignature(cachedPayload);
         applyPendingApplicationId(extension, select);
     }
 
@@ -87,11 +89,40 @@ async function hydrateOpenWithControl(
 
         const payload = await response.json() as OpenWithListPayload;
         writeCachedOpenWithPayload(extension, payload);
-        fillOpenWithSelect(select, payload);
-        applyPendingApplicationId(extension, select);
+        if (currentPayloadSignature === openWithPayloadSignature(payload)) {
+            return;
+        }
+
+        updateOpenWithSelectWhenIdle(select, payload, extension);
     } catch {
         return;
     }
+}
+
+/**
+ * Updates the Open With selector without interrupting an active interaction.
+ *
+ * @param select the application selector
+ * @param payload the Open With applications payload
+ * @param extension the current file extension
+ */
+function updateOpenWithSelectWhenIdle(
+    select: HTMLSelectElement,
+    payload: OpenWithListPayload,
+    extension: string,
+): void {
+    const applyPayload = (): void => {
+        fillOpenWithSelect(select, payload);
+        applyPendingApplicationId(extension, select);
+    };
+
+    if (document.activeElement === select) {
+        select.addEventListener('blur', applyPayload, {once: true});
+
+        return;
+    }
+
+    applyPayload();
 }
 
 /**
@@ -154,6 +185,22 @@ function writeCachedOpenWithPayload(extension: string, payload: OpenWithListPayl
  */
 function openWithCacheKey(extension: string): string {
     return `${openWithCachePrefix}${extension.toLowerCase()}`;
+}
+
+/**
+ * Creates a stable signature for one Open With payload.
+ *
+ * @param payload the payload to sign
+ *
+ * @return the stable payload signature
+ */
+function openWithPayloadSignature(payload: OpenWithListPayload): string {
+    const defaultApplicationId = payload.default ?? '';
+    const appsSignature = payload.apps
+        .map((app) => `${app.applicationId}\u0000${app.name}\u0000${app.path}`)
+        .join('\u0001');
+
+    return `${defaultApplicationId}\u0002${appsSignature}`;
 }
 
 /**
