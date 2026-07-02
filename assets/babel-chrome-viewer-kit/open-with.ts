@@ -1,6 +1,7 @@
 const fileViewerSupport = 'file-viewer';
 const viewerChangedEvent = 'viewer-changed';
 const messageRelayChannelName = 'babelchrome-message-relay';
+const openWithCachePrefix = 'babelchrome.viewer-kit.open-with.';
 const relayChannel = 'undefined' === typeof BroadcastChannel ? null : new BroadcastChannel(messageRelayChannelName);
 const forms = document.querySelectorAll<HTMLFormElement>('[data-open-with]');
 const openWithControls: OpenWithControl[] = [];
@@ -63,18 +64,10 @@ async function hydrateOpenWithControl(
     extension: string,
     sourceId: string,
 ): Promise<void> {
-    const response = await fetch(internalViewerUrl(`/internal/open-with/list/${encodeURIComponent(extension)}`));
-    if (!response.ok) {
-        return;
-    }
-
-    const payload = await response.json() as OpenWithListPayload;
-    for (const app of payload.apps) {
-        const option = document.createElement('option');
-        option.value = app.applicationId;
-        option.textContent = app.name;
-        option.selected = payload.default === app.applicationId;
-        select.appendChild(option);
+    const cachedPayload = readCachedOpenWithPayload(extension);
+    if (null !== cachedPayload) {
+        fillOpenWithSelect(select, cachedPayload);
+        applyPendingApplicationId(extension, select);
     }
 
     form.addEventListener('submit', (event) => {
@@ -86,7 +79,126 @@ async function hydrateOpenWithControl(
         void saveOpenWithPreference(extension, select.value);
     });
 
-    applyPendingApplicationId(extension, select);
+    try {
+        const response = await fetch(internalViewerUrl(`/internal/open-with/list/${encodeURIComponent(extension)}`));
+        if (!response.ok) {
+            return;
+        }
+
+        const payload = await response.json() as OpenWithListPayload;
+        writeCachedOpenWithPayload(extension, payload);
+        fillOpenWithSelect(select, payload);
+        applyPendingApplicationId(extension, select);
+    } catch {
+        return;
+    }
+}
+
+/**
+ * Replaces selector options with the Open With payload.
+ *
+ * @param select the application selector
+ * @param payload the Open With applications payload
+ */
+function fillOpenWithSelect(select: HTMLSelectElement, payload: OpenWithListPayload): void {
+    select.replaceChildren();
+    for (const app of payload.apps) {
+        const option = document.createElement('option');
+        option.value = app.applicationId;
+        option.textContent = app.name;
+        option.selected = payload.default === app.applicationId;
+        select.appendChild(option);
+    }
+}
+
+/**
+ * Reads the cached Open With payload for one extension.
+ *
+ * @param extension the current file extension
+ *
+ * @return the cached payload when valid
+ */
+function readCachedOpenWithPayload(extension: string): OpenWithListPayload | null {
+    try {
+        const encoded = window.localStorage.getItem(openWithCacheKey(extension));
+        if (null === encoded) {
+            return null;
+        }
+
+        return normalizeOpenWithPayload(JSON.parse(encoded));
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Writes the Open With payload cache for one extension.
+ *
+ * @param extension the current file extension
+ * @param payload the payload to cache
+ */
+function writeCachedOpenWithPayload(extension: string, payload: OpenWithListPayload): void {
+    try {
+        window.localStorage.setItem(openWithCacheKey(extension), JSON.stringify(payload));
+    } catch {
+        return;
+    }
+}
+
+/**
+ * Builds the Open With cache key for one extension.
+ *
+ * @param extension the current file extension
+ *
+ * @return the storage key
+ */
+function openWithCacheKey(extension: string): string {
+    return `${openWithCachePrefix}${extension.toLowerCase()}`;
+}
+
+/**
+ * Normalizes an unknown value into an Open With payload.
+ *
+ * @param value the candidate payload
+ *
+ * @return the normalized payload when valid
+ */
+function normalizeOpenWithPayload(value: unknown): OpenWithListPayload | null {
+    if (null === value || 'object' !== typeof value) {
+        return null;
+    }
+
+    const candidate = value as Record<string, unknown>;
+    if (!Array.isArray(candidate.apps)) {
+        return null;
+    }
+
+    const apps: OpenWithApplication[] = [];
+    for (const app of candidate.apps) {
+        if (null === app || 'object' !== typeof app) {
+            continue;
+        }
+
+        const item = app as Record<string, unknown>;
+        if ('string' !== typeof item.applicationId || 'string' !== typeof item.name || 'string' !== typeof item.path) {
+            continue;
+        }
+
+        apps.push({
+            applicationId: item.applicationId,
+            name: item.name,
+            path: item.path,
+        });
+    }
+
+    if (0 === apps.length) {
+        return null;
+    }
+
+    return {
+        default: 'string' === typeof candidate.default ? candidate.default : null,
+        apps,
+    };
 }
 
 /**
