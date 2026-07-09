@@ -5,7 +5,8 @@
     "license": "MIT",
     "autoload": {
         "psr-4": {
-            "BabelForge\\BabelChromeViewerKit\\": "src/"
+            "BabelForge\\BabelChromeViewerKit\\": "src/",
+            "BabelForge\\BabelChrome\\LocalViewer\\": "src/LocalViewer/"
         }
     },
     "autoload-dev": {
