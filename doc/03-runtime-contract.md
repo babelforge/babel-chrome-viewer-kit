@@ -2,7 +2,7 @@
 
 Navigation: [Previous: Development](02-development.md) | [README](README.md)
 
-Viewer modules can run as independent `process-web` applications. In that mode, they cannot rely on classes loaded by BabelChrome ExtensionHost.
+Viewer modules can run as independent `process-web` applications. In that mode, they must not rely on classes from the BabelChrome Browser app or from any browser-bundled PHP host.
 
 The kit therefore provides the minimal runtime contract under the namespace already used by existing viewers:
 
